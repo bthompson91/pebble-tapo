@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tapo Control — Settings</title>
+<style>
+  body { font-family: -apple-system, Helvetica, Arial, sans-serif; margin: 0;
+    padding: 16px; background: #f4f4f4; color: #222; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p { font-size: 14px; line-height: 1.45; color: #555; }
+  label { display: block; font-size: 14px; font-weight: 600; margin: 16px 0 4px; }
+  input { width: 100%; box-sizing: border-box; font-size: 16px; padding: 10px;
+    border: 1px solid #ccc; border-radius: 6px; background: #fff; }
+  .hint { font-size: 12px; color: #777; margin-top: 4px; }
+  button { width: 100%; font-size: 16px; padding: 12px; margin-top: 20px;
+    border: 0; border-radius: 6px; background: #007aff; color: #fff; }
+  button.secondary { background: #e5e5e5; color: #333; margin-top: 10px; }
+  button.danger { background: #fff; color: #c00; border: 1px solid #c00; margin-top: 10px; }
+  .note { margin-top: 20px; font-size: 12px; color: #888; }
+</style>
+</head>
+<body>
+<h1>Tapo Control</h1>
+<p>Enter the TP-Link account you use in the Tapo app. The watch talks
+straight to TP-Link's cloud — no other server is involved. Your password
+is stored only inside the Pebble app on this phone, and is sent only to
+TP-Link over HTTPS. It never leaves this phone in any other way.</p>
+
+<label for="email">TP-Link account email</label>
+<input id="email" type="email" autocomplete="username" placeholder="you@example.com">
+
+<label for="password">TP-Link account password</label>
+<input id="password" type="password" autocomplete="current-password" placeholder="Password">
+<div class="hint" id="password-hint"></div>
+
+<label for="mfa">MFA code (only if TP-Link asked for one)</label>
+<input id="mfa" type="text" inputmode="numeric" autocomplete="one-time-code"
+  placeholder="6-digit code from your email">
+<div class="hint">If the watch says "MFA code needed", TP-Link emailed you a
+code. Paste it here and save — the watch app will finish signing in.</div>
+
+<button id="save">Save</button>
+<button id="cancel" class="secondary">Cancel</button>
+<button id="clear" class="danger">Clear saved credentials</button>
+
+<p class="note">Opened outside the Pebble app? These settings only take effect
+when this page is opened from Tapo Control's settings in the Pebble app.</p>
+
+<script>
+(function () {
+  var settings = {};
+  try {
+    if (location.hash.length > 1) {
+      settings = JSON.parse(decodeURIComponent(location.hash.substring(1)));
+    }
+  } catch (e) { settings = {}; }
+
+  var emailEl = document.getElementById('email');
+  var passEl = document.getElementById('password');
+  var mfaEl = document.getElementById('mfa');
+  var hintEl = document.getElementById('password-hint');
+
+  if (settings.email) emailEl.value = settings.email;
+  if (settings.hasPassword) {
+    hintEl.textContent = 'A password is already saved. Leave blank to keep it.';
+    passEl.placeholder = '(unchanged)';
+  }
+
+  function closeWith(data) {
+    document.location = 'pebblejs://close#' + encodeURIComponent(JSON.stringify(data));
+  }
+
+  document.getElementById('save').addEventListener('click', function () {
+    closeWith({
+      email: emailEl.value.trim(),
+      password: passEl.value,
+      mfaCode: mfaEl.value.trim()
+    });
+  });
+  document.getElementById('cancel').addEventListener('click', function () {
+    document.location = 'pebblejs://close#';
+  });
+  document.getElementById('clear').addEventListener('click', function () {
+    if (confirm('Remove the saved TP-Link account from this phone?')) {
+      closeWith({ clearCredentials: true });
+    }
+  });
+})();
+</script>
+</body>
+</html>
