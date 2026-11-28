@@ -36,6 +36,13 @@
   placeholder="6-digit code from your email">
 <div class="hint">If the watch says "MFA code needed", TP-Link emailed you a
 code. Paste it here and save — the watch app will finish signing in.</div>
+<label for="helperKey">Helper key (only if you run tapo-helper)</label>
+<input id="helperKey" type="password" autocomplete="off"
+  placeholder="Key from tapo-helper.json">
+<div class="hint" id="helper-hint">Tapo devices that the cloud reports as
+offline are driven through tapo-helper, a small program on your Plex server.
+Enter the same key you put in its tapo-helper.json. Leave blank if you don't
+run it — Tapo devices will keep using the cloud.</div>
 
 <button id="save">Save</button>
 <button id="cancel" class="secondary">Cancel</button>
@@ -56,12 +63,18 @@ when this page is opened from Tapo Control's settings in the Pebble app.</p>
   var emailEl = document.getElementById('email');
   var passEl = document.getElementById('password');
   var mfaEl = document.getElementById('mfa');
+  var helperEl = document.getElementById('helperKey');
   var hintEl = document.getElementById('password-hint');
+  var helperHintEl = document.getElementById('helper-hint');
 
   if (settings.email) emailEl.value = settings.email;
   if (settings.hasPassword) {
     hintEl.textContent = 'A password is already saved. Leave blank to keep it.';
     passEl.placeholder = '(unchanged)';
+  }
+  if (settings.hasHelperKey) {
+    helperHintEl.textContent = 'A helper key is already saved. Leave blank to keep it.';
+    helperEl.placeholder = '(unchanged)';
   }
 
   function closeWith(data) {
@@ -72,7 +85,8 @@ when this page is opened from Tapo Control's settings in the Pebble app.</p>
     closeWith({
       email: emailEl.value.trim(),
       password: passEl.value,
-      mfaCode: mfaEl.value.trim()
+      mfaCode: mfaEl.value.trim(),
+      helperKey: helperEl.value
     });
   });
   document.getElementById('cancel').addEventListener('click', function () {
