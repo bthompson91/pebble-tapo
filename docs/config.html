@@ -22,10 +22,7 @@
 </head>
 <body>
 <h1>Tapo Control</h1>
-<p>Enter the TP-Link account you use in the Tapo app. The watch talks
-straight to TP-Link's cloud — no other server is involved. Your password
-is stored only inside the Pebble app on this phone, and is sent only to
-TP-Link over HTTPS. It never leaves this phone in any other way.</p>
+<p>Enter the TP-Link account you use in the Tapo app. The watch reaches TP-Link's cloud through a small relay on the developer's server — TP-Link uses a private certificate the phone cannot verify directly, so the relay forwards your login and device commands to TP-Link. Your password is stored only inside the Pebble app on this phone, and is sent over HTTPS to the relay, which forwards it to TP-Link. It goes nowhere else.</p>
 
 <label for="email">TP-Link account email</label>
 <input id="email" type="email" autocomplete="username" placeholder="you@example.com">
